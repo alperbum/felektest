@@ -30,7 +30,7 @@ const translations = {
         nav_reservation: "Rezervasyon",
         scroll_down: "Aşağı Kaydır",
         hero_subtitle: "Bakırköy · Kennedy Caddesi",
-        hero_title: "Bakırköy Sahilde<br><em>Mangalbaşı ve Ocakbaşı.</em>",
+        hero_title: "Bakırköy Sahilde<br><em>Masada Mangalbaşı.</em>",
         hero_desc: "Bakırköy sahilinde, deniz manzaralı bahçede meyhane düzeni ile masada mangal servisini bir arada sunan restoran.",
         hero_meta_loc: "Bakırköy · Deniz kıyısı",
         hero_meta_vale: "Vale hizmeti",
