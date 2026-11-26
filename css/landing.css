@@ -94,26 +94,11 @@ html:not(.js) .reveal {
   overflow: hidden;
 }
 
-.land-hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: url('../assets/images/SnapInsta.to_613647466_18491576731072243_8360769828246837946_n.webp') center / cover no-repeat;
-  opacity: 0.2;
-  filter: brightness(0.75) contrast(1.08);
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.5) 68%, transparent 100%);
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.5) 68%, transparent 100%);
-  pointer-events: none;
-  z-index: 0;
-}
-
 .land-hero::after {
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse at 65% 35%, rgba(180, 90, 20, 0.16) 0%, transparent 62%),
-    linear-gradient(180deg, rgba(14, 12, 10, 0.25) 0%, rgba(14, 12, 10, 0.94) 100%);
+  background: radial-gradient(ellipse at 65% 35%, rgba(180, 90, 20, 0.14) 0%, transparent 62%);
   pointer-events: none;
   z-index: 1;
 }

@@ -33,7 +33,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const html = fs.readFileSync(path.join(ROOT, 'menu.html'), 'utf8');
 
 /* --- Ortak kurulum: jsdom + polyfill'ler -------------------------------- */
-function makeDom() {
+function makeDom(pageUrl = 'https://www.felekmangalbasi.com/menu.html') {
   const jsErrors = [];
   const uncaught = [];
   const vc = new VirtualConsole();
@@ -41,7 +41,7 @@ function makeDom() {
   vc.on('error', (...a) => jsErrors.push('console.error: ' + a.join(' ')));
 
   const dom = new JSDOM(html, {
-    url: 'https://www.felekmangalbasi.com/menu.html',
+    url: pageUrl,
     runScripts: 'dangerously',
     pretendToBeVisual: true,
     virtualConsole: vc,
@@ -327,8 +327,9 @@ async function main() {
   const dbTitles = [...d2.querySelectorAll('#qr-menu-grid .qr-card-title')].map(t => t.textContent.trim());
   check('DB urun basligi cizildi', dbTitles.includes('Kusleme (Kg)'), dbTitles.join(' | '));
   const dbPrices = [...d2.querySelectorAll('#qr-menu-grid .qr-card-price')].map(t => t.textContent.trim());
-  check('DB fiyati TRY biciminde (' + dbPrices.join(', ') + ')',
-    dbPrices.some(p => p.includes('1.250') && /\u20ba|TL/.test(p)), dbPrices.join(', '));
+  check('DB fiyati TRY biciminde ve kurussuz (' + dbPrices.join(', ') + ')',
+    dbPrices.some(p => p.includes('1.250') && /\u20ba|TL/.test(p)) && !dbPrices.some(p => /[,.]00\b/.test(p)),
+    dbPrices.join(', '));
   const cardText = [...d2.querySelectorAll('#qr-menu-grid .qr-card')].map(e => e.textContent).join(' ');
   check('extras alani cizildi', /pilav/i.test(cardText), cardText.slice(0, 80));
   const cachedItemList = JSON.parse(cachedItems);
@@ -433,6 +434,25 @@ async function main() {
   check('KATMAN 3: hata yollari sessizce yutulmuyor (loglaniyor)',
     env3.jsErrors.some(e => e.includes('Geri bildirim gonderilemedi') || e.includes('Geri bildirim gönderilemedi')));
   w3.close();
+
+  /* -------------------------------------------------------------------- */
+  console.log('\n--- KATMAN 4: ?cat= deep-link ve geri donus ---');
+  const env4 = makeDom('https://www.felekmangalbasi.com/menu.html?cat=mezeler');
+  const w4 = env4.window, d4 = env4.document;
+  await boot(env4, { supabase: false });
+  await sleep(120);
+  check('?cat=mezeler ile acilista view === items', w4.getCurrentView() === 'items', w4.getCurrentView());
+  check('?cat=mezeler acilisinda mezeler urunleri cizildi',
+    d4.querySelectorAll('#qr-menu-grid .qr-card').length > 0,
+    d4.querySelectorAll('#qr-menu-grid .qr-card').length);
+  w4.renderCategories();
+  await sleep(120);
+  check('deep-linkten geri donuste view === categories', w4.getCurrentView() === 'categories', w4.getCurrentView());
+  check('deep-linkten geri donuste ?cat= URLden temizlendi',
+    !w4.location.search.includes('cat='), w4.location.search);
+  const e4 = realErrors(env4.jsErrors);
+  check('KATMAN 4: calisma zamani JS hatasi yok', e4.length === 0, e4.slice(0, 3).join(' | '));
+  w4.close();
 
   /* -------------------------------------------------------------------- */
   console.log('\n----------------------------------------');

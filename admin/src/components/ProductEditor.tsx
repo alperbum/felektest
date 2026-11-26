@@ -83,6 +83,7 @@ export default function ProductEditor({
   const [sortOrder, setSortOrder] = useState<number>(product?.sort_order ?? 0);
   const [image, setImage] = useState(product?.image ?? "");
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
   const [active, setActive] = useState(product?.active ?? true);
   const [priceMode, setPriceMode] = useState<"single" | "variants">(
     product?.priceMode ?? "single"
@@ -112,14 +113,13 @@ export default function ProductEditor({
   const handleImage = async (file?: File) => {
     if (!file || !file.type.startsWith("image/")) return;
     setUploading(true);
+    setUploadError("");
     const uploadedUrl = await uploadImageToStorage(file, categoryId || "items");
     setUploading(false);
     if (uploadedUrl) {
       setImage(uploadedUrl);
     } else {
-      const reader = new FileReader();
-      reader.onload = () => setImage(String(reader.result));
-      reader.readAsDataURL(file);
+      setUploadError("Görsel yüklenemedi. İnternet veya yetkiyi kontrol edip tekrar deneyin.");
     }
   };
 
@@ -315,6 +315,7 @@ export default function ProductEditor({
                     onChange={(event) => handleImage(event.target.files?.[0])}
                   />
                 </label>
+                {uploadError && <span className="field-error" style={{ display: "block", marginTop: "4px" }}>{uploadError}</span>}
               </div>
               {image && (
                 <button

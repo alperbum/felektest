@@ -143,20 +143,14 @@
       gtag('config', 'G-E3588HSCF5');
     </script>
 
-    <!-- Fast Loader Bypass -->
+    <!-- JS progressive reveal marker -->
     <script>
-        document.documentElement.classList.add('menu-cached');
+        document.documentElement.classList.add('js');
     </script>
 </head>
-<body>
+<body class="no-mobile-cta">
 
-    <a class="skip-link" href="#main-content">İçeriğe geç</a>
-
-    <!-- LOADING OVERLAY -->
-    <div class="page-loading-overlay" id="page-loading-overlay">
-        <div class="page-loader-spinner"></div>
-        <span class="page-loader-text" data-i18n="menu_loading">Menü Yükleniyor</span>
-    </div>
+    <a class="skip-link" href="#main-content" data-i18n="skip_link">İçeriğe geç</a>
 
     <!-- NAV -->
     <nav id="header" class="nav--solid">
@@ -164,6 +158,8 @@
             <a href="index.html" class="nav-logo">Felek</a>
             <ul class="nav-links" id="nav">
                 <li><a href="index.html#hakkinda" data-i18n="nav_about">Hakkında</a></li>
+                <li><a href="tarihce.html" data-i18n="nav_history">Tarihçe</a></li>
+                <li><a href="basinda-felek.html" data-i18n="nav_press">Basında Felek</a></li>
                 <li><a href="index.html#deneyim" data-i18n="nav_experience">Deneyim</a></li>
                 <li><a href="index.html#etkinlikler" data-i18n="nav_venue">Etkinlikler</a></li>
                 <li><a href="menu.html" data-i18n="nav_menu">Menü</a></li>
@@ -190,10 +186,9 @@
     <main class="menu-page" id="main-content">
         <div class="menu-container">
             <div class="qr-menu-header">
-                <h1 class="cta-title menu-hero-title" data-i18n="menu_title">Menü ve Fiyatlar</h1>
+                <h1 class="menu-hero-title" data-i18n="menu_title">Menü ve Fiyatlar</h1>
                 <p class="cta-eyebrow menu-hero-sub" data-i18n="menu_subtitle">Güncel menü ve fiyatlar</p>
                 <div class="menu-hero-actions">
-                    <a href="https://wa.me/905397776067?text=Merhaba%2C%20Felek%20Mangalba%C5%9F%C4%B1%20i%C3%A7in%20masa%20rezervasyonu%20yapmak%20istiyorum." target="_blank" rel="noopener noreferrer" class="btn btn--primary" data-i18n="btn_whatsapp">WhatsApp ile Rezervasyon</a>
                     <a href="#feedback" onclick="document.getElementById('feedback').scrollIntoView({behavior:'smooth'}); return false;" class="menu-jump" data-i18n="feedback_hint">İstek ve önerilerinizi iletin</a>
                 </div>
             </div>
@@ -274,11 +269,6 @@
             
             <!-- Görüş ve Öneriler Section -->
             <div id="feedback" class="feedback-section reveal reveal-delay-2">
-                <div class="feedback-review-card">
-                    <p class="feedback-review-title" data-i18n="feedback_review_title">Bizi Değerlendirin</p>
-                    <p class="feedback-review-desc" data-i18n="feedback_review_desc">Deneyiminizi Google Haritalar üzerinde paylaşarak bize destek olabilirsiniz.</p>
-                    <a href="https://search.google.com/local/writereview?placeid=ChIJLS7LIaO8yhQRGOEl-LNOajE" target="_blank" rel="noopener noreferrer" class="feedback-google-btn" data-i18n="feedback_review_btn">Google'da Yorum Yazın</a>
-                </div>
                 <h2 class="events-title text-center" data-i18n="feedback_section_title">İstek ve Önerileriniz</h2>
                 <p class="events-body events-body--center text-center" data-i18n="feedback_section_desc">Görüşlerinizi yazın; mesajınız doğrudan işletme yönetimine iletilir.</p>
                 <form id="feedback-form" class="feedback-form">
@@ -309,6 +299,11 @@
                     </button>
                     <p id="feedback-status" class="feedback-status" role="status" aria-live="polite"></p>
                 </form>
+                <div class="feedback-review-card">
+                    <p class="feedback-review-title" data-i18n="feedback_review_title">Bizi Değerlendirin</p>
+                    <p class="feedback-review-desc" data-i18n="feedback_review_desc">Deneyiminizi Google Haritalar üzerinde paylaşarak bize destek olabilirsiniz.</p>
+                    <a href="https://g.page/r/CRjhJfizTmoxEBM/review" target="_blank" rel="noopener noreferrer" class="feedback-google-btn" data-i18n="feedback_review_btn">Google'da Yorum Yazın</a>
+                </div>
             </div>
         </div>
     </main>
@@ -326,15 +321,16 @@
             <a href="tel:+902125439248" class="footer-link">+90 (212) 543 92 48</a>
         </div>
         <div>
-            <p class="footer-label">Keşfet &amp; Rehber</p>
+            <p class="footer-label" data-i18n="footer_links_guide">Keşfet &amp; Rehber</p>
             <div class="footer-text footer-links">
-                <a href="index.html">Ana Sayfa</a>
-                <a href="tarihce.html">Tarihçe (200 Yıllık Konak)</a>
-                <a href="basinda-felek.html">Basında Felek (Ulusal Arşiv)</a>
-                <a href="zahmetsiz-mangal.html">Zahmetsiz Mangalbaşı</a>
-                <a href="raki-mangal-meyhane.html">Modern Meyhane &amp; Meze</a>
-                <a href="kennedy-sahil-konum.html">Konum &amp; Ulaşım</a>
-                <a href="gurme-yorumlar.html">Gurme Yorumları</a>
+                <a href="index.html" data-i18n="footer_link_home">Ana Sayfa</a>
+                <a href="tarihce.html" data-i18n="footer_link_history">Tarihçe (200 Yıllık Konak)</a>
+                <a href="basinda-felek.html" data-i18n="footer_link_press">Basında Felek (Ulusal Arşiv)</a>
+                <a href="zahmetsiz-mangal.html" data-i18n="footer_link_mangal">Zahmetsiz Mangalbaşı</a>
+                <a href="raki-mangal-meyhane.html" data-i18n="footer_link_meyhane">Modern Meyhane &amp; Meze</a>
+                <a href="kennedy-sahil-konum.html" data-i18n="footer_link_location">Konum &amp; Ulaşım</a>
+                <a href="gurme-yorumlar.html" data-i18n="footer_link_reviews">Gurme Yorumları</a>
+                <a href="suadiye.html" data-i18n="footer_link_suadiye">Suadiye Bilgilendirme</a>
             </div>
             <a href="https://www.instagram.com/felekmangalbasi/" target="_blank" rel="noopener noreferrer" class="footer-link footer-social">Instagram</a>
         </div>
@@ -374,12 +370,6 @@
             <li>Yerli ve Yabancı Kırmızı/Beyaz Şaraplar</li>
             <li>Geleneksel Şalgam ve Meşrubatlar</li>
         </ul>
-    </div>
-
-    <!-- Mobil Sabit Rezervasyon ve Arama Bari -->
-    <div class="mobile-cta-bar" aria-label="Hızlı iletişim">
-        <a href="tel:+902125439248" class="mobile-cta-btn mobile-cta-btn--call">Hemen Ara</a>
-        <a href="https://wa.me/905397776067?text=Merhaba%2C%20Felek%20Mangalba%C5%9F%C4%B1%20i%C3%A7in%20masa%20rezervasyonu%20yapmak%20istiyorum." target="_blank" rel="noopener noreferrer" class="mobile-cta-btn mobile-cta-btn--primary" data-i18n="nav_reservation">Rezervasyon</a>
     </div>
 </body>
 </html>

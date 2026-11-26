@@ -325,7 +325,7 @@ export async function fetchProductsFromSupabase(): Promise<Product[]> {
   return products;
 }
 
-export async function saveProductToSupabase(product: Product): Promise<boolean> {
+export async function saveProductToSupabase(product: Product, previousProduct?: Product | null): Promise<boolean> {
   try {
     const extrasTrStr = product.extras && product.extras.length > 0
       ? product.extras.map((e) => formatExtra(e)).join(", ")
@@ -340,9 +340,25 @@ export async function saveProductToSupabase(product: Product): Promise<boolean> 
       ? product.extras_ru.map((e) => formatExtra(e)).join(", ")
       : null;
 
+    const isDbRowId = (id?: string | null) =>
+      Boolean(id && !id.startsWith("product-") && !id.startsWith("group_") && !id.startsWith("variant-") && !id.startsWith("v"));
+
+    const previousDbIds: string[] = [];
+    if (previousProduct) {
+      if (previousProduct.priceMode === "single" && isDbRowId(previousProduct.id)) {
+        previousDbIds.push(previousProduct.id);
+      } else if (previousProduct.priceMode === "variants") {
+        previousProduct.variants.forEach((v) => {
+          if (isDbRowId(v.id)) previousDbIds.push(v.id);
+        });
+      }
+    }
+
+    const keptDbIds = new Set<string>();
+
     if (product.priceMode === "single") {
       // Single price mode: Preserve product.name EXACTLY as entered by user (e.g. "X Rakı 70 cl")
-      const isExistingUuid = product.id && !product.id.startsWith("product-") && !product.id.startsWith("group_");
+      const isExistingUuid = isDbRowId(product.id);
       const payload: any = {
         category_id: product.categoryId,
         name_tr: product.name, // NO STRIPPING FOR SINGLE PRICE!
@@ -360,6 +376,7 @@ export async function saveProductToSupabase(product: Product): Promise<boolean> 
       };
 
       if (isExistingUuid) {
+        keptDbIds.add(product.id);
         payload.id = product.id;
         const { error } = await supabase.from("menu_items").update(payload).eq("id", product.id);
         if (error) throw error;
@@ -381,7 +398,7 @@ export async function saveProductToSupabase(product: Product): Promise<boolean> 
         const sizeNameAr = cleanNameAr ? `${cleanNameAr} ${cleanVariantLabel}`.trim() : null;
         const sizeNameRu = cleanNameRu ? `${cleanNameRu} ${cleanVariantLabel}`.trim() : null;
 
-        const isExistingUuid = v.id && !v.id.startsWith("variant-") && !v.id.startsWith("v");
+        const isExistingUuid = isDbRowId(v.id);
         const payload: any = {
           category_id: product.categoryId,
           name_tr: sizeNameTr,
@@ -399,6 +416,7 @@ export async function saveProductToSupabase(product: Product): Promise<boolean> 
         };
 
         if (isExistingUuid) {
+          keptDbIds.add(v.id);
           payload.id = v.id;
           const { error } = await supabase.from("menu_items").update(payload).eq("id", v.id);
           if (error) throw error;
@@ -407,6 +425,12 @@ export async function saveProductToSupabase(product: Product): Promise<boolean> 
           if (error) throw error;
         }
       }
+    }
+
+    const removedIds = previousDbIds.filter((id) => !keptDbIds.has(id));
+    if (removedIds.length > 0) {
+      const { error } = await supabase.from("menu_items").delete().in("id", removedIds);
+      if (error) throw error;
     }
 
     return true;

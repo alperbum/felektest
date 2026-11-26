@@ -12,58 +12,40 @@
    js/script.js icine birlestirilir; bu baslik blogu ciktiya girmez.
    ========================================================================== */
 
-    // --- Carousel Sliders ---
-    let carouselIntervals = [];
-
-    function initCarousel(trackId, interval) {
-        const track = document.getElementById(trackId);
-        if (track) {
-            const slides = track.querySelectorAll('.carousel-img');
-            if (slides.length <= 1) return;
-            let currentIndex = 0;
-            
-            const intervalId = setInterval(() => {
-                currentIndex = (currentIndex + 1) % slides.length;
-                track.style.transform = `translateX(-${currentIndex * 100}%)`;
-            }, interval);
-            carouselIntervals.push(intervalId);
-        }
-    }
-
-    // Cleanup carousel intervals on page hide (preserves bfcache)
-    window.addEventListener('pagehide', () => {
-        carouselIntervals.forEach(id => clearInterval(id));
-    });
-    
-    // Init venue carousel with 3s interval
-    initCarousel('carousel-track', 3000);
-    
     // --- Mobile Menu Toggle ---
     const menuToggle = document.getElementById('menu-toggle');
     const headerNav = document.getElementById('header');
     const navLinks = document.querySelectorAll('.nav-links a');
 
+    function setMenuOpen(isOpen) {
+        if (!menuToggle || !headerNav) return;
+        headerNav.classList.toggle('active', isOpen);
+        menuToggle.classList.toggle('active', isOpen);
+        menuToggle.setAttribute('aria-expanded', String(isOpen));
+        const toggleKey = isOpen ? 'aria_menu_toggle_close' : 'aria_menu_toggle_open';
+        if (typeof translations !== 'undefined' && translations[currentLang] && translations[currentLang][toggleKey]) {
+            menuToggle.setAttribute('aria-label', translations[currentLang][toggleKey]);
+        } else {
+            menuToggle.setAttribute('aria-label', isOpen ? 'Menüyü kapat' : 'Menüyü aç');
+        }
+    }
+
     if (menuToggle && headerNav) {
         menuToggle.addEventListener('click', () => {
-            headerNav.classList.toggle('active');
-            menuToggle.classList.toggle('active');
-            const isOpen = menuToggle.classList.contains('active');
-            
-            // Dynamic a11y label toggle on click
-            const toggleKey = isOpen ? 'aria_menu_toggle_close' : 'aria_menu_toggle_open';
-            if (translations[currentLang] && translations[currentLang][toggleKey]) {
-                menuToggle.setAttribute('aria-label', translations[currentLang][toggleKey]);
-            } else {
-                menuToggle.setAttribute('aria-expanded', isOpen);
-            }
+            setMenuOpen(!headerNav.classList.contains('active'));
         });
 
         // Close menu when a link is clicked
         navLinks.forEach(link => {
-            link.addEventListener('click', () => {
-                headerNav.classList.remove('active');
-                menuToggle.classList.remove('active');
-            });
+            link.addEventListener('click', () => setMenuOpen(false));
+        });
+
+        // Close menu on Escape and return focus to toggle button
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && headerNav.classList.contains('active')) {
+                setMenuOpen(false);
+                menuToggle.focus();
+            }
         });
     }
 
@@ -73,21 +55,22 @@
 
     // --- Sticky Header ---
     const header = document.getElementById('header');
-    
-    let scrollTicking = false;
-    window.addEventListener('scroll', () => {
-        if (!scrollTicking) {
-            requestAnimationFrame(() => {
-                if (window.scrollY > 50) {
-                    header.classList.add('scrolled');
-                } else {
-                    header.classList.remove('scrolled');
-                }
-                scrollTicking = false;
-            });
-            scrollTicking = true;
-        }
-    });
+    if (header) {
+        let scrollTicking = false;
+        window.addEventListener('scroll', () => {
+            if (!scrollTicking) {
+                requestAnimationFrame(() => {
+                    if (window.scrollY > 50) {
+                        header.classList.add('scrolled');
+                    } else {
+                        header.classList.remove('scrolled');
+                    }
+                    scrollTicking = false;
+                });
+                scrollTicking = true;
+            }
+        }, { passive: true });
+    }
 
     // --- Reveal Animations ---
     const reveals = document.querySelectorAll('.reveal');

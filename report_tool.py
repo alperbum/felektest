@@ -70,7 +70,7 @@ def get_gbp_profile_info(creds):
                     "address": ", ".join(loc.get("storefrontAddress", {}).get("addressLines", [])) + f", {loc.get('storefrontAddress', {}).get('locality', '')}",
                     "place_id": loc.get("metadata", {}).get("placeId", PLACE_ID),
                     "maps_url": loc.get("metadata", {}).get("mapsUri", "https://maps.google.com/maps?cid=3560744990259142936"),
-                    "review_url": loc.get("metadata", {}).get("newReviewUri", f"https://search.google.com/local/writereview?placeid={PLACE_ID}")
+                    "review_url": loc.get("metadata", {}).get("newReviewUri", "https://g.page/r/CRjhJfizTmoxEBM/review")
                 }
     except Exception as e:
         print(f"[GBP Bilgi Uyarısı]: {e}")
@@ -405,6 +405,7 @@ def send_indexing_requests():
         "https://www.felekmangalbasi.com/gurme-yorumlar.html",
         "https://www.felekmangalbasi.com/tarihce.html",
         "https://www.felekmangalbasi.com/basinda-felek.html",
+        "https://www.felekmangalbasi.com/suadiye.html",
         "https://www.felekmangalbasi.com/menu.html"
     ]
     

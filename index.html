@@ -207,11 +207,12 @@
     <!-- Preload critical CSS -->
     <link rel="preload" href="css/style.css?v=5.2" as="style">
     <link rel="stylesheet" href="css/style.css?v=5.2">
+    <script>document.documentElement.classList.add('js');</script>
 </head>
 
 <body>
 
-    <a class="skip-link" href="#main-content">İçeriğe geç</a>
+    <a class="skip-link" href="#main-content" data-i18n="skip_link">İçeriğe geç</a>
 
     <!-- NAV -->
     <nav id="header">
@@ -219,8 +220,8 @@
             <a href="#" class="nav-logo">Felek</a>
             <ul class="nav-links" id="nav">
                 <li><a href="#hakkinda" data-i18n="nav_about">Hakkında</a></li>
-                <li><a href="tarihce.html">Tarihçe</a></li>
-                <li><a href="basinda-felek.html">Basında Felek</a></li>
+                <li><a href="tarihce.html" data-i18n="nav_history">Tarihçe</a></li>
+                <li><a href="basinda-felek.html" data-i18n="nav_press">Basında Felek</a></li>
                 <li><a href="#deneyim" data-i18n="nav_experience">Deneyim</a></li>
                 <li><a href="#etkinlikler" data-i18n="nav_venue">Etkinlikler</a></li>
                 <li><a href="menu.html" data-i18n="nav_menu">Menü</a></li>
@@ -267,7 +268,7 @@
             </div>
         </div>
 
-        <div class="hero-scroll" data-i18n="scroll_down" onclick="document.getElementById('hakkinda').scrollIntoView({ behavior: 'smooth' })">Aşağı Kaydır</div>
+        <button type="button" class="hero-scroll" data-i18n="scroll_down" onclick="document.getElementById('hakkinda').scrollIntoView({ behavior: 'smooth' })">Aşağı Kaydır</button>
     </section>
 
     <!-- ABOUT -->
@@ -278,10 +279,10 @@
             <p class="about-body reveal reveal-delay-2" data-i18n="about_p1">Felek, Bakırköy Kennedy Caddesi üzerinde kendin pişir kendin ye konseptini meyhane düzeniyle birlikte yürütür. Menüde günlük hazırlanan mezeler, rakı seçkisi ve Balıkesir ile Trakya kesimi etler yer alır.</p>
             <p class="about-body reveal reveal-delay-2" data-i18n="about_p2">Ateşin kurulması, kömür takviyesi ve içecek servisi ekip tarafından yürütülür. Mutfak her gün 12:00'de açılır, 02:00'ye kadar servis verir.</p>
             <div class="about-badges reveal reveal-delay-2">
-                <span class="about-badge">
+                <span class="about-badge" data-i18n="about_badge_times">
                     İstanbul Times 2025 Editör Seçimi · 20+ yıllık servis geçmişi
                 </span>
-                <a href="basinda-felek.html" class="about-more">Basın Arşivi &amp; Tarihçe &rarr;</a>
+                <a href="basinda-felek.html" class="about-more" data-i18n="about_more_link">Basın Arşivi &amp; Tarihçe &rarr;</a>
             </div>
         </div>
 
@@ -368,11 +369,11 @@
         <div class="features-header">
             <div>
                 <p class="features-label reveal" data-i18n="nav_experience">Deneyim</p>
-                <h2 class="features-title features-title--tight reveal reveal-delay-1">
+                <h2 class="features-title features-title--tight reveal reveal-delay-1" data-i18n="hub_subtitle">
                     Ateşin Ritmi,<br>Meze Kültürü ve Sahil.
                 </h2>
             </div>
-            <p class="features-intro reveal reveal-delay-2">
+            <p class="features-intro reveal reveal-delay-2" data-i18n="hub_intro">
                 Bakırköy sahil şeridinde, Kennedy Caddesi üzerinde meyhane geleneklerini masada mangal konsepti ve özel garson servisiyle sunuyoruz.
             </p>
         </div>
@@ -381,38 +382,38 @@
             
             <div class="feature-item feature-item--plain reveal">
                 <div class="feature-num">01</div>
-                <h3 class="feature-title">Zahmetsiz Mangalbaşı</h3>
-                <p class="feature-desc">
+                <h3 class="feature-title" data-i18n="hub_1_title">Zahmetsiz Mangalbaşı</h3>
+                <p class="feature-desc" data-i18n="hub_1_desc">
                     Masada fındık kömürü ateşi ve garson desteğiyle duman stresi olmadan kendin pişir kendin ye deneyimi. Balıkesir kuzu pirzola ve özel etler.
                 </p>
-                <a href="zahmetsiz-mangal.html" class="hub-card-link">Ocakbaşı &amp; Kendin Pişir Kendin Ye &rarr;</a>
+                <a href="zahmetsiz-mangal.html" class="hub-card-link" data-i18n="hub_1_link">Ocakbaşı &amp; Kendin Pişir Kendin Ye &rarr;</a>
             </div>
 
             <div class="feature-item feature-item--plain reveal reveal-delay-1">
                 <div class="feature-num">02</div>
-                <h3 class="feature-title">Modern Meyhane &amp; Meze</h3>
-                <p class="feature-desc">
+                <h3 class="feature-title" data-i18n="hub_2_title">Modern Meyhane &amp; Meze</h3>
+                <p class="feature-desc" data-i18n="hub_2_desc">
                     Günlük taze meze dolabı, sıcak-soğuk ara sıcaklar ve zengin zeytinyağlı seçkisi eşliğinde Marmara rüzgarlı sahil meyhanesi atmosferi.
                 </p>
-                <a href="raki-mangal-meyhane.html" class="hub-card-link">Rakı Mekanları &amp; Meze &rarr;</a>
+                <a href="raki-mangal-meyhane.html" class="hub-card-link" data-i18n="hub_2_link">Rakı Mekanları &amp; Meze &rarr;</a>
             </div>
 
             <div class="feature-item feature-item--plain reveal reveal-delay-2">
                 <div class="feature-num">03</div>
-                <h3 class="feature-title">Grup &amp; Kutlama Yemekleri</h3>
-                <p class="feature-desc">
+                <h3 class="feature-title" data-i18n="hub_3_title">Grup &amp; Kutlama Yemekleri</h3>
+                <p class="feature-desc" data-i18n="hub_3_desc">
                     Şirket buluşmaları, doğum günü kutlamaları ve özel davetler için esnek fiks menü seçenekleri ve deniz manzaralı ferah masa düzeni.
                 </p>
-                <a href="https://wa.me/905397776067?text=Merhaba%2C%20Felek%20Mangalba%C5%9F%C4%B1%20i%C3%A7in%20masa%20rezervasyonu%20yapmak%20istiyorum." target="_blank" rel="noopener" class="hub-card-link">Rezervasyon Yapın &rarr;</a>
+                <a href="https://wa.me/905397776067?text=Merhaba%2C%20Felek%20Mangalba%C5%9F%C4%B1%20i%C3%A7in%20masa%20rezervasyonu%20yapmak%20istiyorum." target="_blank" rel="noopener" class="hub-card-link" data-i18n="hub_3_link">Rezervasyon Yapın &rarr;</a>
             </div>
 
             <div class="feature-item feature-item--plain reveal reveal-delay-3">
                 <div class="feature-num">04</div>
-                <h3 class="feature-title">Kennedy Cad. &amp; Tarihi Yarımada</h3>
-                <p class="feature-desc">
+                <h3 class="feature-title" data-i18n="hub_4_title">Kennedy Cad. &amp; Tarihi Yarımada</h3>
+                <p class="feature-desc" data-i18n="hub_4_desc">
                     Ataköy, Florya, Yenikapı, Fatih ve Sultanahmet'ten sahil yolundan 10-15 dakikada direkt erişim. Vale ve özel otopark imkanıyla.
                 </p>
-                <a href="kennedy-sahil-konum.html" class="hub-card-link">Konum &amp; Ulaşım &rarr;</a>
+                <a href="kennedy-sahil-konum.html" class="hub-card-link" data-i18n="hub_4_link">Konum &amp; Ulaşım &rarr;</a>
             </div>
 
             <div class="feature-item feature-item--plain reveal reveal-delay-3">
@@ -421,7 +422,7 @@
                 <p class="feature-desc" data-i18n="hub_ifm_desc">
                     İstanbul Fuar Merkezi'ne (İFM) sahil yolundan 10-12 dakika: fuar sonrası ekip yemekleri, 20-50 kişilik grup kapasitesi, şirket kredi kartı ve vale.
                 </p>
-                <a href="kennedy-sahil-konum.html#ifm" class="hub-card-link">Fuar Grubu &amp; Ulaşım &rarr;</a>
+                <a href="kennedy-sahil-konum.html#ifm" class="hub-card-link" data-i18n="hub_ifm_link">Fuar Grubu &amp; Ulaşım &rarr;</a>
             </div>
 
         </div>
@@ -449,15 +450,16 @@
             <a href="tel:+902125439248" class="footer-link">+90 (212) 543 92 48</a>
         </div>
         <div>
-            <p class="footer-label">Keşfet &amp; Rehber</p>
+            <p class="footer-label" data-i18n="footer_links_guide">Keşfet &amp; Rehber</p>
             <div class="footer-text footer-links">
-                <a href="tarihce.html">Tarihçe (200 Yıllık Konak)</a>
-                <a href="basinda-felek.html">Basında Felek (Ulusal Arşiv)</a>
-                <a href="zahmetsiz-mangal.html">Zahmetsiz Mangalbaşı</a>
-                <a href="raki-mangal-meyhane.html">Modern Meyhane &amp; Meze</a>
-                <a href="kennedy-sahil-konum.html">Konum &amp; Ulaşım</a>
-                <a href="gurme-yorumlar.html">Gurme Yorumları</a>
-                <a href="suadiye.html">Suadiye Bilgilendirme</a>
+                <a href="menu.html" data-i18n="nav_menu">Menü</a>
+                <a href="tarihce.html" data-i18n="footer_link_history">Tarihçe (200 Yıllık Konak)</a>
+                <a href="basinda-felek.html" data-i18n="footer_link_press">Basında Felek (Ulusal Arşiv)</a>
+                <a href="zahmetsiz-mangal.html" data-i18n="footer_link_mangal">Zahmetsiz Mangalbaşı</a>
+                <a href="raki-mangal-meyhane.html" data-i18n="footer_link_meyhane">Modern Meyhane &amp; Meze</a>
+                <a href="kennedy-sahil-konum.html" data-i18n="footer_link_location">Konum &amp; Ulaşım</a>
+                <a href="gurme-yorumlar.html" data-i18n="footer_link_reviews">Gurme Yorumları</a>
+                <a href="suadiye.html" data-i18n="footer_link_suadiye">Suadiye Bilgilendirme</a>
             </div>
             <a href="https://www.instagram.com/felekmangalbasi/" target="_blank" rel="noopener noreferrer" class="footer-link footer-social">Instagram</a>
         </div>
@@ -475,7 +477,7 @@
 
     <!-- Mobil Sabit Rezervasyon ve Arama Bari -->
     <div class="mobile-cta-bar" aria-label="Hızlı iletişim">
-        <a href="tel:+902125439248" class="mobile-cta-btn mobile-cta-btn--call">Hemen Ara</a>
+        <a href="tel:+902125439248" class="mobile-cta-btn mobile-cta-btn--call" data-i18n="btn_call_now">Hemen Ara</a>
         <a href="https://wa.me/905397776067?text=Merhaba%2C%20Felek%20Mangalba%C5%9F%C4%B1%20i%C3%A7in%20masa%20rezervasyonu%20yapmak%20istiyorum." target="_blank" rel="noopener noreferrer" class="mobile-cta-btn mobile-cta-btn--primary" data-i18n="nav_reservation">Rezervasyon</a>
     </div>
 </body>

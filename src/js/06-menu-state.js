@@ -18,6 +18,7 @@
     if (menuGrid) {
         let currentView = 'categories';
         let activeCategory = null;
+        let savedCategoriesScrollY = 0;
         let categoriesDomCache = null; // HTML cache for instant back-navigation
         let renderedCategoriesLang = 'tr'; // menu.html SSR baslangicta Turkce basilir
         window._invalidateCategoryCache = function() {

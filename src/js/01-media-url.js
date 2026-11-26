@@ -11,9 +11,16 @@
     function normalizeImageUrl(url) {
         if (!url) return '';
         if (url.includes('supabase.co/storage/v1/object/public/images/')) {
-            return url.replace(/https?:\/\/.*\.supabase\.co\/storage\/v1\/object\/public\/images\//, 'https://www.felekmangalbasi.com/images/');
+            url = url.replace(/https?:\/\/.*\.supabase\.co\/storage\/v1\/object\/public\/images\//, 'https://www.felekmangalbasi.com/images/');
         }
-        return url;
+        return url.replace(/\/images\/mezeler\/(1781181200251_zd9ee47pn|1781181314329_aux5wmuu3|1781181361729_ct0z394n3)\.png$/i, '/images/mezeler/$1.webp');
+    }
+
+    function toSupabaseFallbackUrl(url) {
+        if (!url || !window.SUPABASE_URL || window.SUPABASE_URL === 'BURAYA_SUPABASE_URL_GELECEK') return '';
+        const match = url.match(/^https?:\/\/(?:www\.)?felekmangalbasi\.com\/images\/(.+?)(?:\?.*)?$/i);
+        if (!match) return '';
+        return window.SUPABASE_URL.replace(/\/$/, '') + '/storage/v1/object/public/images/' + match[1];
     }
 
     // --- Language Switcher ---

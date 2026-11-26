@@ -207,7 +207,7 @@ export default function App() {
   };
 
   const saveProduct = async (next: Product) => {
-    const ok = await saveProductToSupabase(next);
+    const ok = await saveProductToSupabase(next, productEditor?.product ?? null);
     if (ok) {
       setProductEditor(null);
       notify("Ürün kaydedildi.");

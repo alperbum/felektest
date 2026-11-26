@@ -42,7 +42,7 @@ check('manifestteki tum parcalar diskte', missing.length === 0, missing.join(', 
 
 const stray = fs.existsSync(path.join(ROOT, 'src', 'js'))
   ? fs.readdirSync(path.join(ROOT, 'src', 'js'))
-      .filter(f => f.endsWith('.js') && !manifest.fragments.includes(f))
+    .filter(f => f.endsWith('.js') && !manifest.fragments.includes(f))
   : [];
 check('manifest disi parca dosyasi yok', stray.length === 0, stray.join(', '));
 
@@ -107,8 +107,10 @@ function inlineScriptSizes(page) {
   return [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)]
     .filter(m => !/\bsrc\s*=/.test(m[1]))
     .filter(m => !/application\/ld\+json/.test(m[1]))
-    .map(m => ({ lines: m[2].split('\n').length, attrs: m[1].trim() || '(attrsuz)',
-                 first: (m[2].split('\n').find(l => l.trim()) || '').trim() }));
+    .map(m => ({
+      lines: m[2].split('\n').length, attrs: m[1].trim() || '(attrsuz)',
+      first: (m[2].split('\n').find(l => l.trim()) || '').trim()
+    }));
 }
 for (const page of ['menu.html', 'index.html']) {
   const blocks = inlineScriptSizes(page);
@@ -118,7 +120,7 @@ for (const page of ['menu.html', 'index.html']) {
 }
 const mBlocks = inlineScriptSizes('menu.html');
 check('menu.html inline bloklari yalnizca zorunlu isinmalar',
-  mBlocks.every(b => /dataLayer|menu-cached/.test(b.first)),
+  mBlocks.every(b => /dataLayer|menu-cached|classList\.add\('js'\)/.test(b.first)),
   mBlocks.map(b => b.first).join(' | '));
 
 console.log('\n----------------------------------------');
