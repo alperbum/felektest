@@ -164,6 +164,13 @@ def deploy():
         ftp, _ = upload_file_safe(ftp, 'api/config.php', remote_path, skip_if_same_size=False, creds=creds)
         print(f'  [Tamam] {remote_path}')
 
+    # 1.2 Derlenmis Admin paneli (admin/dist/index.html -> admin/index.html)
+    if os.path.exists('admin/dist/index.html'):
+        ensure_ftp_dir(ftp, 'admin', checked_dirs)
+        print('Uploading admin/dist/index.html -> admin/index.html...')
+        ftp, _ = upload_file_safe(ftp, 'admin/dist/index.html', 'admin/index.html', skip_if_same_size=False, creds=creds)
+        print('  [Tamam] admin/index.html')
+
     # 2. Upload Optimized Images (Skip if size matches)
     for asset_root in ('images', 'assets/images'):
         if os.path.exists(asset_root):
