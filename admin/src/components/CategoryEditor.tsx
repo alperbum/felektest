@@ -23,19 +23,19 @@ export default function CategoryEditor({
   const [sortOrder, setSortOrder] = useState<number>(category?.sort_order ?? 0);
   const [image, setImage] = useState(category?.image ?? "");
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
   const [error, setError] = useState("");
 
   const handleImage = async (file?: File) => {
     if (!file || !file.type.startsWith("image/")) return;
     setUploading(true);
+    setUploadError("");
     const uploadedUrl = await uploadImageToStorage(file, "categories");
     setUploading(false);
     if (uploadedUrl) {
       setImage(uploadedUrl);
     } else {
-      const reader = new FileReader();
-      reader.onload = () => setImage(String(reader.result));
-      reader.readAsDataURL(file);
+      setUploadError("Görsel yüklenemedi. Lütfen tekrar deneyin.");
     }
   };
 
@@ -150,6 +150,7 @@ export default function CategoryEditor({
                     onChange={(event) => handleImage(event.target.files?.[0])}
                   />
                 </label>
+                {uploadError && <span className="field-error" style={{ display: "block", marginTop: "4px" }}>{uploadError}</span>}
               </div>
               {image && (
                 <button

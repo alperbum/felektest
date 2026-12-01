@@ -121,6 +121,8 @@ CORE_FILES = [
     '_headers',
     'favicon.png',
     'google815b56b5875fd4cb.html',
+    'a23a098ab9894ba5b311b7523da066bf.txt',
+    'images/web.config',
 ]
 
 
@@ -162,23 +164,31 @@ def deploy():
         ftp, _ = upload_file_safe(ftp, 'api/config.php', remote_path, skip_if_same_size=False, creds=creds)
         print(f'  [Tamam] {remote_path}')
 
+    # 1.2 Derlenmis Admin paneli (admin/dist/index.html -> admin/index.html)
+    if os.path.exists('admin/dist/index.html'):
+        ensure_ftp_dir(ftp, 'admin', checked_dirs)
+        print('Uploading admin/dist/index.html -> admin/index.html...')
+        ftp, _ = upload_file_safe(ftp, 'admin/dist/index.html', 'admin/index.html', skip_if_same_size=False, creds=creds)
+        print('  [Tamam] admin/index.html')
+
     # 2. Upload Optimized Images (Skip if size matches)
-    if os.path.exists('images'):
-        print('\n--- 2. Optimize Gorseller Kontrol Ediliyor & Yukleniyor ---')
-        for root, dirs, files in os.walk('images'):
-            for file in files:
-                if file.lower().endswith(('.webp', '.png', '.jpg', '.jpeg', '.svg')):
-                    local_path = os.path.join(root, file)
-                    rel_path = os.path.relpath(local_path, '.')
-                    remote_path = rel_path.replace(os.sep, '/')
-                    remote_dir = os.path.dirname(remote_path)
-                    if remote_dir:
-                        ensure_ftp_dir(ftp, remote_dir, checked_dirs)
-                    ftp, skipped = upload_file_safe(
-                        ftp, local_path, remote_path, skip_if_same_size=True, creds=creds
-                    )
-                    if not skipped:
-                        print(f'  [Yuklendi] {remote_path}')
+    for asset_root in ('images', 'assets/images'):
+        if os.path.exists(asset_root):
+            print(f'\n--- 2. Optimize Gorseller Kontrol Ediliyor & Yukleniyor ({asset_root}) ---')
+            for root, dirs, files in os.walk(asset_root):
+                for file in files:
+                    if file.lower().endswith(('.webp', '.png', '.jpg', '.jpeg', '.svg')):
+                        local_path = os.path.join(root, file)
+                        rel_path = os.path.relpath(local_path, '.')
+                        remote_path = rel_path.replace(os.sep, '/')
+                        remote_dir = os.path.dirname(remote_path)
+                        if remote_dir:
+                            ensure_ftp_dir(ftp, remote_dir, checked_dirs)
+                        ftp, skipped = upload_file_safe(
+                            ftp, local_path, remote_path, skip_if_same_size=True, creds=creds
+                        )
+                        if not skipped:
+                            print(f'  [Yuklendi] {remote_path}')
 
     try:
         ftp.quit()

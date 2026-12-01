@@ -54,15 +54,30 @@
                         }
                     }
 
-                    if (img.complete) {
+                    if (img.complete && img.naturalWidth > 0) {
                         handleImgLoad();
                     } else {
                         img.addEventListener('load', handleImgLoad, { once: true });
                         img.addEventListener('error', () => {
+                            if (img.dataset.fallbackTried !== '1') {
+                                img.dataset.fallbackTried = '1';
+                                const currentSrc = img.getAttribute('src') || '';
+                                if (/\.png(?:\?.*)?$/i.test(currentSrc)) {
+                                    img.src = currentSrc.replace(/\.png(\?.*)?$/i, '.webp$1');
+                                    return;
+                                }
+                                if (typeof toSupabaseFallbackUrl === 'function') {
+                                    const supaUrl = toSupabaseFallbackUrl(currentSrc);
+                                    if (supaUrl) {
+                                        img.src = supaUrl;
+                                        return;
+                                    }
+                                }
+                            }
                             if (wrapper) {
                                 wrapper.classList.remove('loading');
                             }
-                        }, { once: true });
+                        }, { once: false });
                     }
                 });
                 resolve();
@@ -71,6 +86,7 @@
 
         // Ana Menü (Kategoriler Kart Grid)
         function renderCategories() {
+            const wasItemsView = currentView === 'items';
             currentView = 'categories';
 
             // Sticky back bar'u kaldır
@@ -78,10 +94,21 @@
             if (stickyBar) stickyBar.remove();
             document.body.classList.remove('has-sticky-back');
 
-            // UX optimization: Reset scroll to top asynchronously to avoid forced reflow
-            if (window.scrollY > 0) {
+            // URL'den ?cat= parametresini temizle (deep-link veya dogrudan donus sonrasi)
+            try {
+                const params = new URLSearchParams(window.location.search);
+                if (params.has('cat')) {
+                    params.delete('cat');
+                    const cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
+                    history.replaceState({ view: 'categories' }, '', cleanUrl);
+                }
+            } catch (e) {}
+
+            // Önceki kategori scroll konumunu koru (geriye dönüşte en başa fırlatma)
+            const targetScrollY = wasItemsView ? savedCategoriesScrollY : 0;
+            if (wasItemsView || window.scrollY > 0) {
                 requestAnimationFrame(() => {
-                    window.scrollTo({ top: 0, behavior: 'instant' });
+                    window.scrollTo({ top: targetScrollY, behavior: 'instant' });
                 });
             }
 
@@ -171,8 +198,12 @@
                     // tarayıcının popstate tetiklemesini bekliyoruz.
                     return;
                 }
-                // Ekranın ortasından kaydırma: Tarayıcı bunu algılamaz, biz manuel tetikleriz.
-                renderCategories();
+                // Ekranın ortasından kaydırma: Tarayıcı bunu algılamaz, geçmişle tutarlı şekilde geri dön.
+                if (typeof window.renderCategories === 'function') {
+                    window.renderCategories();
+                } else {
+                    renderCategories();
+                }
             }
         }, { passive: true });
 
@@ -189,11 +220,13 @@
 
         // Alt Menü (Seçili Kategorinin Ürünleri)
         function renderMenu() {
-            // Cache categories DOM for instant back-navigation (iOS swipe-back fix)
+            // Cache categories DOM and scroll position for instant back-navigation
             if (currentView === 'categories' && menuGrid.children.length > 0) {
+                savedCategoriesScrollY = window.scrollY || 0;
                 categoriesDomCache = menuGrid.innerHTML;
             }
 
+            const wasCategoriesView = currentView === 'categories';
             currentView = 'items';
             if (lazyImageObserver) lazyImageObserver.disconnect();
             menuGrid.innerHTML = '';
@@ -205,13 +238,20 @@
                 });
             }
 
-            // History state push: Safari swipe-back bu state'i poplatır
+            // History state + deep link ?cat= push: Safari swipe-back bu state'i poplatır
             if (!history.state || history.state.view !== 'items' || history.state.categoryId !== activeCategory) {
-                history.pushState({ view: 'items', categoryId: activeCategory }, '');
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    params.set('cat', activeCategory);
+                    const nextUrl = window.location.pathname + '?' + params.toString() + window.location.hash;
+                    history.pushState({ view: 'items', categoryId: activeCategory, fromCategories: wasCategoriesView }, '', nextUrl);
+                } catch (e) {
+                    history.pushState({ view: 'items', categoryId: activeCategory, fromCategories: wasCategoriesView }, '');
+                }
             }
 
             // Sticky geri dön butonu (mobil için)
-            const backBtnText = (typeof currentLang !== 'undefined' && translations[currentLang]) ? translations[currentLang].btn_back : '← Geri Dön';
+            const backBtnText = (typeof currentLang !== 'undefined' && typeof translations !== 'undefined' && translations[currentLang]) ? translations[currentLang].btn_back : 'Kategorilere Dön';
             if (window.matchMedia('(max-width: 768px)').matches) {
                 // Var olan sticky barı kaldır
                 const existingBar = document.getElementById('qr-sticky-back');
@@ -220,8 +260,7 @@
                 const stickyBar = document.createElement('div');
                 stickyBar.id = 'qr-sticky-back';
                 stickyBar.className = 'qr-sticky-back';
-                const waBtnText = (typeof currentLang !== 'undefined' && translations[currentLang] && translations[currentLang].nav_reservation) || 'Rezervasyon';
-                stickyBar.innerHTML = `<button class="qr-back-btn" onclick="renderCategories()">${backBtnText}</button><a href="https://wa.me/905397776067?text=Merhaba%2C%20Felek%20Mangalba%C5%9F%C4%B1%20i%C3%A7in%20masa%20rezervasyonu%20yapmak%20istiyorum." target="_blank" rel="noopener noreferrer" class="qr-sticky-wa">${waBtnText}</a>`;
+                stickyBar.innerHTML = `<button class="qr-back-btn" onclick="renderCategories()">${escapeHtml(backBtnText)}</button>`;
                 document.body.appendChild(stickyBar);
                 document.body.classList.add('has-sticky-back');
             }
@@ -231,14 +270,14 @@
             const backBtnContainer = document.createElement('div');
             backBtnContainer.style.gridColumn = '1 / -1';
             backBtnContainer.className = 'qr-back-desktop';
-            backBtnContainer.innerHTML = `<button class="qr-back-btn" onclick="renderCategories()">${backBtnText}</button>`;
+            backBtnContainer.innerHTML = `<button class="qr-back-btn" onclick="renderCategories()">${escapeHtml(backBtnText)}</button>`;
             fragment.appendChild(backBtnContainer);
 
             // Mezeler için paylaşım porsiyonu bilgilendirmesi
             if (activeCategory === 'mezeler') {
                 const noteContainer = document.createElement('div');
                 noteContainer.className = 'qr-category-note-wrapper';
-                const noteText = (typeof currentLang !== 'undefined' && translations[currentLang] && translations[currentLang].meze_portion_note)
+                const noteText = (typeof currentLang !== 'undefined' && typeof translations !== 'undefined' && translations[currentLang] && translations[currentLang].meze_portion_note)
                     ? translations[currentLang].meze_portion_note
                     : 'Paylaşımlık servis · 2–3 kişilik';
                 noteContainer.innerHTML = `<p class="qr-category-note">${escapeHtml(noteText)}</p>`;
@@ -248,8 +287,12 @@
             const filteredItems = menuData.filter(item => item.categoryId === activeCategory);
             
             if (filteredItems.length === 0) {
-                const emptyMsg = (typeof currentLang !== 'undefined' && translations[currentLang]) ? translations[currentLang].empty_category : 'Bu kategoride henüz ürün bulunmamaktadır.';
-                menuGrid.innerHTML += `<p style="color: var(--text-muted); text-align: center; grid-column: 1 / -1; padding: 2rem;">${emptyMsg}</p>`;
+                const emptyMsg = (typeof currentLang !== 'undefined' && typeof translations !== 'undefined' && translations[currentLang]) ? translations[currentLang].empty_category : 'Bu kategoride henüz ürün bulunmamaktadır.';
+                const emptyEl = document.createElement('p');
+                emptyEl.className = 'qr-empty-msg';
+                emptyEl.textContent = emptyMsg;
+                fragment.appendChild(emptyEl);
+                menuGrid.appendChild(fragment);
                 return;
             }
 
@@ -387,13 +430,13 @@
                         imageHtml = `<img data-src="${escapeHtml(item.image)}" alt="${escapeHtml(title)}" class="qr-card-img" decoding="async" width="600" height="450">`;
                     }
                 } else {
-                    const placeholderTxt = (typeof currentLang !== 'undefined' && translations[currentLang]) ? translations[currentLang].placeholder_image : 'Görsel Bekleniyor';
-                    imageHtml = `<div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,0.2); font-family:var(--font-heading);">${placeholderTxt}</div>`;
+                    const placeholderTxt = (typeof currentLang !== 'undefined' && typeof translations !== 'undefined' && translations[currentLang]) ? translations[currentLang].placeholder_image : 'Görsel Bekleniyor';
+                    imageHtml = `<div class="qr-card-placeholder">${escapeHtml(placeholderTxt)}</div>`;
                 }
 
                 if (item.isGroup) {
                     let variantsHtml = item.variants.map(v => 
-                        `<span class="qr-variant-inline-item"><span style="color:#aaa;">${v.size}</span> <span style="color:var(--primary-color);">${v.price}</span></span>`
+                        `<span class="qr-variant-inline-item"><span class="qr-variant-size">${escapeHtml(v.size)}</span> <span class="qr-variant-price">${escapeHtml(v.price)}</span></span>`
                     ).join('<span class="qr-variant-separator">•</span>');
 
                     card.innerHTML = `
@@ -402,7 +445,7 @@
                         </div>
                         <div class="qr-card-content">
                             <div class="qr-card-header">
-                                <h3 class="qr-card-title">${title}</h3>
+                                <h3 class="qr-card-title">${escapeHtml(title)}</h3>
                             </div>
                             <div class="qr-variant-inline-list">
                                 ${variantsHtml}
@@ -418,23 +461,26 @@
                     } else if (extrasObj) {
                        extrasStr = extrasObj;
                     }
+                    const hasExtras = Boolean(extrasStr && String(extrasStr).trim() !== '' && extrasStr !== 'undefined');
+                    const ingLabel = (typeof currentLang !== 'undefined' && typeof translations !== 'undefined' && translations[currentLang]) ? translations[currentLang].ingredients_label : 'İçindekiler:';
+                    const allLabel = (typeof currentLang !== 'undefined' && typeof translations !== 'undefined' && translations[currentLang]) ? translations[currentLang].allergen_label : 'Alerjen Uyarısı:';
 
                     card.innerHTML = `
                         <div class="qr-card-img-wrapper${hasItemImage ? ' loading' : ''}">
                             ${imageHtml}
-                            ${item.calories ? `<span class="qr-card-cal">${item.calories}</span>` : ''}
+                            ${item.calories ? `<span class="qr-card-cal">${escapeHtml(item.calories)}</span>` : ''}
                         </div>
                         <div class="qr-card-content">
                             <div class="qr-card-header">
-                                <h3 class="qr-card-title">${title}</h3>
-                                ${item.price ? `<span class="qr-card-price">${item.price}</span>` : ''}
+                                <h3 class="qr-card-title">${escapeHtml(title)}</h3>
+                                ${item.price ? `<span class="qr-card-price">${escapeHtml(item.price)}</span>` : ''}
                             </div>
-                            ${desc ? `<p class="qr-card-desc">${desc}</p>` : ''}
-                            ${(ingredients || allergens || (extrasStr && extrasStr.trim() !== '' && extrasStr !== 'undefined')) ? `
+                            ${desc ? `<p class="qr-card-desc">${escapeHtml(desc)}</p>` : ''}
+                            ${(ingredients || allergens || hasExtras) ? `
                             <div class="qr-card-ingredients">
-                                ${ingredients ? `<strong>${(typeof currentLang !== 'undefined' && translations[currentLang]) ? translations[currentLang].ingredients_label : 'İçindekiler:'}</strong> ${ingredients}${(allergens || (extrasStr && extrasStr.trim() !== '' && extrasStr !== 'undefined')) ? '<br>' : ''}` : ''}
-                                ${allergens ? `<strong style="color: #ffb44d;">${(typeof currentLang !== 'undefined' && translations[currentLang]) ? translations[currentLang].allergen_label : '⚠️ Alerjen Uyarısı:'}</strong> ${allergens}` : ''}
-                                ${extrasStr && extrasStr.trim() !== '' && extrasStr !== 'undefined' ? `<div style="color: #ccc; ${(ingredients || allergens) ? 'margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,0.1);' : ''}"><em>${extrasStr}</em></div>` : ''}
+                                ${ingredients ? `<strong>${escapeHtml(ingLabel)}</strong> ${escapeHtml(ingredients)}${(allergens || hasExtras) ? '<br>' : ''}` : ''}
+                                ${allergens ? `<strong class="qr-allergen-label">${escapeHtml(allLabel)}</strong> ${escapeHtml(allergens)}` : ''}
+                                ${hasExtras ? `<div class="qr-card-extras${(ingredients || allergens) ? ' has-sep' : ''}"><em>${escapeHtml(extrasStr)}</em></div>` : ''}
                             </div>` : ''}
                         </div>
                     `;
